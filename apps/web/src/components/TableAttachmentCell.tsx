@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { TableMatch } from "./TableMatch";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Paperclip, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,6 +19,48 @@ import { toDesktopResourceDownloadUrl, toDesktopResourceUrl } from "@/lib/deskto
 import type { EdgeEverRepository } from "@/lib/repository";
 
 export type AttachmentUploadState = "uploading" | { error: string };
+
+export type TableImagePreviewTarget = {
+  src: string;
+  alt: string;
+};
+
+const ImageViewer = lazy(() =>
+  import("@/components/editor/ImageViewer").then((module) => ({ default: module.ImageViewer })),
+);
+
+export function TableImagePreview({
+  image,
+  onClose,
+}: {
+  image: TableImagePreviewTarget | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  if (!image) return null;
+  return (
+    <div
+      className="contents"
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      <Suspense fallback={null}>
+        <ImageViewer
+          open
+          src={image.src}
+          alt={image.alt}
+          closeLabel={t("editor.closeImagePreview")}
+          viewerLabel={t("editor.imageViewer")}
+          zoomInLabel={t("editor.imageZoomIn")}
+          zoomOutLabel={t("editor.imageZoomOut")}
+          onClose={onClose}
+        />
+      </Suspense>
+    </div>
+  );
+}
 
 export const attachmentItems = (value: TableCellValue): TableAttachment[] =>
   Array.isArray(value) ? value.filter((item): item is TableAttachment => typeof item !== "string") : [];
@@ -40,7 +83,7 @@ export function ColumnResizeHandle({ name, width, preview, commit }: {
   return <span role="separator" tabIndex={0} aria-orientation="vertical"
     aria-label={t("structuredTable.resizeColumn", { name })}
     aria-valuemin={TABLE_MIN_FIELD_WIDTH} aria-valuemax={TABLE_MAX_FIELD_WIDTH} aria-valuenow={width}
-    className="absolute inset-y-0 -right-2 z-10 w-4 cursor-col-resize touch-none select-none focus-visible:outline-none after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:w-[3px] after:-translate-x-1/2 after:bg-blue-500 after:opacity-0 hover:after:opacity-100 active:after:opacity-100 focus-visible:after:opacity-100 group-data-[reordering]/headers:invisible"
+    className="absolute inset-y-0 -right-2 z-10 w-4 cursor-col-resize touch-none select-none focus-visible:outline-none after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:-translate-x-1/2 after:bg-slate-400 after:opacity-0 hover:after:opacity-100 active:after:opacity-100 focus-visible:after:opacity-100 group-data-[reordering]/headers:invisible dark:after:bg-slate-500"
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary) return;
       drag.current = { pointerId: event.pointerId, x: event.clientX, width };
@@ -84,6 +127,7 @@ export const AttachmentCell = ({
   record,
   memoId,
   readOnly,
+  quietEmpty = false,
   repository,
   onAdd,
   onRemove,
@@ -95,6 +139,7 @@ export const AttachmentCell = ({
   record: TableRecord;
   memoId: string;
   readOnly: boolean;
+  quietEmpty?: boolean;
   repository: EdgeEverRepository;
   onAdd: (attachment: TableAttachment) => boolean;
   onRemove: (resourceId: string) => void;
@@ -109,6 +154,7 @@ export const AttachmentCell = ({
   const uploadError = typeof uploadState === "object" ? uploadState.error : null;
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<TableImagePreviewTarget | null>(null);
   const items = attachmentItems(record.cells[field.id] ?? null);
   const limitReached = items.length >= TABLE_ATTACHMENT_LIMIT;
 
@@ -169,22 +215,21 @@ export const AttachmentCell = ({
             {image ? (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="h-8 w-8 shrink-0 overflow-hidden rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
+                  <button
+                    type="button"
+                    onClick={() => setPreviewImage({ src: href, alt: item.filename })}
+                    className="h-8 w-8 shrink-0 cursor-zoom-in overflow-hidden rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
                     aria-label={openLabel}
                   >
                     <img src={href} alt="" className="h-full w-full object-cover" />
-                  </a>
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent>{openLabel}</TooltipContent>
               </Tooltip>
             ) : (
               <>
                 <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                <a href={href} className="min-w-0 flex-1 truncate text-sm text-slate-800 underline-offset-2 hover:underline" target="_blank" rel="noreferrer">{item.filename}</a>
+                <a href={href} className="min-w-0 flex-1 truncate text-[13px] text-slate-800 underline-offset-2 hover:underline" target="_blank" rel="noreferrer"><TableMatch text={item.filename} /></a>
               </>
             )}
             <div className="hidden items-center gap-1 group-hover/attachment:flex group-focus-within/attachment:flex">
@@ -248,16 +293,38 @@ export const AttachmentCell = ({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-8 justify-start px-0 text-xs"
+        className={`h-8 justify-start px-0 text-xs font-normal text-slate-400 hover:bg-transparent hover:text-slate-700 ${
+          quietEmpty && items.length > 0 && !uploading
+            ? "transition-opacity md:opacity-0 md:group-hover/cell:opacity-100 md:group-focus-within/cell:opacity-100 focus-visible:opacity-100"
+            : ""
+        }`}
         disabled={readOnly || uploading || limitReached}
         aria-label={limitReached ? t("structuredTable.attachmentLimit") : t("structuredTable.addAttachment")}
         onClick={() => inputRef.current?.click()}
       >
-        <Plus className="h-3.5 w-3.5" />
-        {uploading ? t("structuredTable.uploading") : limitReached ? t("structuredTable.attachmentLimit") : t("structuredTable.addAttachment")}
+        {quietEmpty && items.length === 0 && !uploading && !limitReached ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="text-[13px] text-slate-300 dark:text-slate-400/40 md:group-hover/cell:hidden md:group-focus-within/cell:hidden"
+            >
+              —
+            </span>
+            <span className="inline-flex items-center gap-1 md:hidden md:group-hover/cell:inline-flex md:group-focus-within/cell:inline-flex">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("structuredTable.addAttachment")}
+            </span>
+          </>
+        ) : (
+          <>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {uploading ? t("structuredTable.uploading") : limitReached ? t("structuredTable.attachmentLimit") : t("structuredTable.addAttachment")}
+          </>
+        )}
       </Button>
       {uploadError ? <p className="text-xs text-rose-600">{uploadError}</p> : null}
       {copyError ? <p className="text-xs text-rose-600" role="alert">{copyError}</p> : null}
+      <TableImagePreview image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 };

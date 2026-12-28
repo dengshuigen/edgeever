@@ -1,76 +1,73 @@
 {
-  "version": "2.65.0",
+  "version": "2.77.0",
   "changes": {
     "en-US": [
-      "Added gallery, list, and chart views to structured tables (with onboarding presets, demo cover data, and an anchored add-view popover), along with matching MCP support.",
-      "Added per-view column ordering, widths, visibility, and freeze settings in structured tables, a 15-action column context menu, five row-height presets (with temporary mobile viewer adjustment), multi-option select conditions across filters/formulas/automations/MCP, and full-height cell targets with floating text editors. Thanks to @bhwa233 (#1116, #1138).",
-      "Added desktop support for structured table row notes (entry toggle, back-to-table header link, and offline editing/sync after initial creation) and added a per-instance 'Hide table row notes' option with source table badges in Web and desktop note lists. Thanks to @sivdead (#1107).",
-      "Added encrypted custom HTTP request headers for AI model providers (such as OpenCode Go) across direct requests, Web relay, and companion flows (includes a new database migration; back up before upgrading). Thanks to @jingcjie (#1078).",
-      "Added inline embedded whiteboard canvas blocks (via toolbar or /draw with lazy-loaded drawing, static preview, and search indexing) and external bookmark cards (one-click conversion when pasting standalone URLs with safe metadata fetching, refresh, and link toggle).",
-      "Added one-click voice recording with an auto-transcription toggle in the Web and desktop editor (with pause/resume, an 8-hour safety cap, and local fallback download on interruption) and added 0.75x–2x playback speed controls to the inline audio attachment player.",
-      "Added a '/' slash insert command menu and expanded the quick block toolbar in the Android and iOS editors for one-tap H1–H3 headings, ordered lists, task lists, tables, code blocks, details blocks, quotes, dividers, and images.",
-      "Added notebook color and icon appearance display and quick editing on Android across the notes header and notebook picker.",
-      "Added standalone full-size preview for mind-map node images across the Web/desktop editor, public share pages, and Android reading mode with zoom, pan, and dismiss controls. Thanks to @yu7777777777 (#1141).",
-      "Precached versioned Web app shell assets and parallelized workspace startup to shorten loading times on return visits. Thanks to @bhwa233 (#1133).",
-      "Grouped note types with a distinct poster icon in the Web and desktop create-note menu, and fixed note search inputs failing to auto-focus and select after lazy loading or opening from the header menu.",
-      "Restored the default arrow cursor when hovering memo list cards on desktop widths while preserving drag-to-notebook feedback on press. Thanks to @sivdead (#1132).",
-      "Fixed sync bootstrap and incremental change endpoints exceeding Worker memory limits (HTTP 503 / 1102) on workspaces with large memos by bounding each sync page to a 2 MB content budget while always advancing cursors. Thanks to @AdoShan (#1140).",
-      "Improved desktop local backup archive matching by comparing file device and inode before realpath so symlinked or aliased backup paths are tracked reliably.",
-      "Fixed the Web Clipper failing to detect X (Twitter) posts on layouts without data-testid or time attributes, while isolating quoted post media and expanding folded post text. Thanks to @sivdead (#1102).",
-      "Moved Web Clipper image archival to parallel background uploads with navigation guards so saves complete faster without cross-page feedback leaks, and fixed region selection falling back beneath control-only overlays. Thanks to @lovefawn (#1143)."
+      "Edit text attachments directly in the web app and preview, rename, or download files from the attachments pane. Thanks to @wzdnzd (#1259, #1280).",
+      "Add a persisted show/hide toggle for the desktop editor formatting toolbar, kept accessible even under reading protection. Thanks to @iceyy-y (#1281).",
+      "Index local desktop memo search with SQLite FTS5 trigram and bigrams to speed up search and eliminate typing lag on larger libraries.",
+      "Expose note and notebook share actions consistently across mobile and narrow-screen web layouts. Thanks to @wzdnzd (#1256).",
+      "Serve public shared note raw links directly with canonical Markdown output. Thanks to @wzdnzd (#1258).",
+      "Refine the Account & Security settings layout and login device management, render a charcoal initials fallback avatar when no avatar image is set, and remove the redundant GitHub shortcut from the editor header.",
+      "Refine the mobile and iOS image nine-grid gallery layout and remove viewer corner action buttons for cleaner viewing.",
+      "Retry transient protected image load failures on mobile and preserve original MIME types and filenames for Android uploads.",
+      "Fix WeChat chat archive imports so bare [图片] placeholders and leading-dot media lines bind attachments reliably.",
+      "Preserve visible code blocks inside open Shadow DOM components during Web Clipper full-page captures. Thanks to @sivdead (#1276).",
+      "Follow the moved note to its destination notebook when changing notebooks inside a notebook-filtered view so the editor does not jump away or turn blank. Thanks to @iceyy-y (#1274).",
+      "Register Paste as Plain Text in the macOS application Edit menu so the ⌥⇧⌘V shortcut works reliably. Thanks to @iceyy-y (#1268).",
+      "Automatically recover once from stale lazy-loaded frontend chunk errors after new Web deployments. Thanks to @wzdnzd (#1257).",
+      "Avoid regenerating poster template preview thumbnails when unrelated workspace dependencies change. Thanks to @wzdnzd (#1254)."
     ],
     "zh-CN": [
-      "多维表格新增画廊、列表与图表视图（含视图引导与示例封面数据）以及锚定式预设视图添加弹层，同时同步扩展对应的 MCP 读写支持。",
-      "多维表格支持按视图独立保存列顺序、列宽、隐藏与冻结设置，新增列头 15 项右键菜单、五档行高（含移动端阅读临时调节）、单选字段多选项条件筛选/公式/自动化/MCP 支持，以及整格点击热区与浮层文本编辑器。感谢 @bhwa233（#1116、#1138）。",
-      "桌面端补齐多维表格行笔记入口、行笔记顶栏返回父表格与离线缓存编辑同步，Web 与桌面端笔记列表新增按需「隐藏表格行笔记」开关并展示来源表格标识。感谢 @sivdead（#1107）。",
-      "AI 模型服务支持加密保存自定义 HTTP 请求头（如 OpenCode Go 所需请求头），覆盖直连、Web 中继与伴读流程（包含新数据库迁移，升级前建议先备份）。感谢 @jingcjie（#1078）。",
-      "编辑器新增内嵌白板画布块（支持工具栏或 /draw 插入、按需懒加载绘制并保留预览与全文索引）以及外部链接书签卡片（粘贴独立 URL 可一键转为书签卡片，支持受控元信息抓取、刷新与切回普通链接）。",
-      "Web 与桌面端编辑器新增一键语音录制与可切换自动转写（支持暂停/继续、最长 8 小时安全上限与异常本地兜底下载），内嵌音频附件播放器新增 0.75x–2x 倍速切换。",
-      "移动端（Android 与 iOS）编辑器新增「/」斜杠插入命令菜单并扩展底部快捷块工具栏，支持一键插入 H1–H3 标题、有序列表、任务清单、表格、代码块、折叠块、引用、分割线与图片。",
-      "Android 端支持展示与快捷设置笔记本颜色及图标外观，在笔记列表顶栏与笔记本选择器中更直观地区分笔记本。",
-      "思维导图节点图片支持独立放大预览，覆盖 Web/桌面编辑器、公开分享页与 Android 阅读模式，支持缩放、拖动与关闭。感谢 @yu7777777777（#1141）。",
-      "优化 Web 端静态外壳预缓存与工作区并行初始化，缩短已登录回访与打开笔记的等待时间。感谢 @bhwa233（#1133）。",
-      "优化 Web 与桌面端新建笔记类型菜单分组并区分海报图标，修复通过 Ctrl/Cmd + F 或菜单打开笔记内搜索栏时输入框未自动聚焦与全选的问题。",
-      "恢复桌面宽度下鼠标悬停在笔记列表卡片时的默认箭头指针，避免误导为列表可拖拽排序，同时保留按下拖拽移入笔记本的交互反馈。感谢 @sivdead（#1132）。",
-      "修复服务端同步接口仅按行数分页导致含大文档的工作区触发 HTTP 503 / 1102 内存超限及客户端反复重试同一游标的问题，改为按 2 MB 内容预算分页并安全推进游标。感谢 @AdoShan（#1140）。",
-      "修复桌面端本地备份在符号链接或路径别名场景下匹配已发布归档文件的问题，改为优先按设备号与 inode 识别，提升本地备份历史清理可靠性。",
-      "修复网页剪藏插件在 X（Twitter）缺少 data-testid 或 time 属性的新版页面结构中无法定位推文的问题，并隔离引用推文媒体、自动展开折叠正文。感谢 @sivdead（#1102）。",
-      "优化网页剪藏插件将剪藏图片归档移至后台并行上传以加快保存反馈、避免页面跳转后跨页误注入提示，并修复区域剪藏被页面悬浮工具栏遮挡的问题。感谢 @lovefawn（#1143）。"
+      "支持在 Web 端直接在线编辑文本附件，并在附件面板新增文件预览、重命名与下载操作。感谢 @wzdnzd（#1259、#1280）。",
+      "Web 与桌面端新增可持久化的编辑器顶部格式化工具栏显示/隐藏开关，阅读保护模式下也可正常切换。感谢 @iceyy-y（#1281）。",
+      "桌面端本地搜索接入 SQLite FTS5（trigram 与 bigram）索引，显著提升大量笔记下的搜索速度并消除输入卡顿。",
+      "在移动端及窄屏 Web 布局下的笔记卡片、更多操作面板与笔记本抽屉补齐分享入口。感谢 @wzdnzd（#1256）。",
+      "修复公开分享笔记的纯文本（Raw）直链访问，直接返回规范的 Markdown 原始内容。感谢 @wzdnzd（#1258）。",
+      "优化账号与安全设置页面布局及登录设备管理，未设置头像时默认展示炭灰首字母头像，并移除编辑器顶部栏冗余的 GitHub 快捷入口。",
+      "优化 Android 与 iOS 端图片九宫格排版样式，并精简图片查看器角落按钮，带来更沉浸的浏览体验。",
+      "为移动端受保护图片加载增加自动重试，并修复 Android 端上传图片时保留原始 MIME 类型与文件名的问题。",
+      "修复微信聊天记录导入时纯 [图片] 占位符及前导点媒体行无法正确绑定附件的问题。",
+      "修复网页剪藏扩展整页剪藏时丢失开放 Shadow DOM 内可见代码块的问题。感谢 @sivdead（#1276）。",
+      "修复在笔记本筛选视图下修改当前笔记所属笔记本后自动跟随至目标笔记本，避免编辑区跳走或变空白的问题。感谢 @iceyy-y（#1274）。",
+      "在 macOS 桌面端应用「编辑」菜单中注册「粘贴为纯文本」，修复 ⌥⇧⌘V 快捷键无响应的问题。感谢 @iceyy-y（#1268）。",
+      "Web 应用更新部署后遇到旧版懒加载脚本分片失效时自动单次刷新恢复。感谢 @wzdnzd（#1257）。",
+      "缩小海报缩略图构建哈希范围，避免无关依赖变动触发海报缩略图重复重建。感谢 @wzdnzd（#1254）。"
     ],
     "ja": [
-      "構造化テーブルにギャラリー・リスト・チャートビュー（プリセット追加ポップオーバーやデモ用カバーデータを含む）および対応するMCPサポートを追加しました。",
-      "構造化テーブルでビューごとの列順・幅・表示・固定設定、15項目の列コンテキストメニュー、5段階の行高さ（モバイル閲覧時の一時切替を含む）、単一選択の複数条件フィルタ・数式・自動化・MCP対応、セル全体のクリック領域とフローティング編集を追加しました（@bhwa233、#1116・#1138 に感謝します）。",
-      "デスクトップ版で構造化テーブルの行ノート入口・元テーブルへ戻るヘッダーリンク・キャッシュ済みオフライン編集同期に対応し、Web・デスクトップのノート一覧に「テーブル行ノートを非表示」切替と元テーブル表示を追加しました（@sivdead、#1107 に感謝します）。",
-      "AIモデルプロバイダー向けにカスタムHTTPリクエストヘッダーの暗号化保存（OpenCode Go等に対応）を追加し、直接通信・Webリレー・コンパニオンの各経路に反映しました（新しいデータベースマイグレーションを含むため、アップグレード前のバックアップを推奨します）（@jingcjie、#1078 に感謝します）。",
-      "エディタに埋め込みホワイトボードブロック（ツールバーや /draw から挿入、遅延読み込み描画とプレビュー・検索索引対応）および外部リンクブックマークカード（URL貼り付け時のワンクリック変換、安全なメタ情報取得・更新・通常リンク切替）を追加しました。",
-      "Web・デスクトップ版エディタに自動文字起こし切替付きのワンクリック音声録音（一時停止・再開、最大8時間の上限、中断時のローカル保存フォールバック対応）を追加し、インライン音声プレーヤーに0.75x〜2xの再生速度切替を追加しました。",
-      "AndroidおよびiOS版エディタに「/」スラッシュ挿入メニューと拡張クイックブロックツールバーを追加し、見出し（H1〜H3）・番号付きリスト・タスクリスト・表・コードブロック・折りたたみ・引用・区切り線・画像をワンタップで挿入できるようにしました。",
-      "Android版でノートブックの色とアイコン外観の表示およびクイック設定に対応し、ヘッダーや一覧で識別しやすくしました。",
-      "マインドマップのノード画像で独立した拡大プレビュー（ズーム・ドラッグ・閉じる操作）に対応し、Web・デスクトップエディタ、公開共有ページ、Android閲覧モードで利用できるようにしました（@yu7777777777、#1141 に感謝します）。",
-      "Web版のアプリシェル事前キャッシュとワークスペースの並列初期化を最適化し、再訪問時やノート表示の待ち時間を短縮しました（@bhwa233、#1133 に感謝します）。",
-      "Web・デスクトップ版の新規ノート作成メニューを種類別にグループ化してポスターアイコンを区別し、遅延読み込み後やメニューからノート内検索を開いた際に入力欄へ自動フォーカスされない不具合を修正しました。",
-      "デスクトップ幅でノート一覧カードにカーソルを合わせた際のポインターを標準矢印に戻し、ノートブックへのドラッグ操作時のフィードバックを維持しました（@sivdead、#1132 に感謝します）。",
-      "大容量ノートを含むワークスペースで同期APIがメモリ上限超過（HTTP 503 / 1102）となり同じカーソルで再試行し続ける不具合を修正し、2 MBの内容サイズ上限でページ分割して確実にカーソルを進めるようにしました（@AdoShan、#1140 に感謝します）。",
-      "デスクトップ版のローカルバックアップでシンボリックリンクや別名パス使用時にデバイス番号とinodeで優先照合するようにし、バックアップ履歴管理の信頼性を向上しました。",
-      "Web Clipperでdata-testidやtime属性のない新しいX（Twitter）レイアウトの投稿を認識できない不具合を修正し、引用メディアの分離と折りたたみ本文の自動展開に対応しました（@sivdead、#1102 に感謝します）。",
-      "Web Clipperの画像アーカイブを並列バックグラウンド処理へ移行して保存応答を高速化し、ページ遷移後の誤通知を防止するとともに、フローティングツールバー下の本文を正しく選択できるよう修正しました（@lovefawn、#1143 に感謝します）。"
+      "Web アプリでテキスト添付ファイルを直接編集できるようになり、添付ファイルパネルにプレビュー・名前変更・ダウンロード操作を追加しました。@wzdnzd に感謝します（#1259、#1280）。",
+      "デスクトップ向けエディタの書式ツールバーに状態を保存できる表示/非表示トグルを追加し、閲覧保護モード中でも切り替え可能にしました。@iceyy-y に感謝します（#1281）。",
+      "デスクトップのローカルノート検索に SQLite FTS5（トライグラム/バイグラム）インデックスを導入し、ノート数が多い環境での検索速度を大幅に改善しました。",
+      "モバイルおよび狭幅画面の Web レイアウトでも、ノートやノートブックの共有アクションを一貫して利用できるようになりました。@wzdnzd に感謝します（#1256）。",
+      "公開共有ノートの Raw リンクから正規の Markdown 原文を直接返すように修正しました。@wzdnzd に感謝します（#1258）。",
+      "アカウント・セキュリティ設定のレイアウトとログイン端末管理を改善し、アバター未設定時にチャコール調のイニシャルアバターを表示するようにしました。またエディタヘッダーの冗長な GitHub ショートカットを削除しました。",
+      "モバイルおよび iOS の画像9マスギャラリー表示を改善し、画像ビューア隅の操作ボタンを整理しました。",
+      "モバイルでの保護画像読み込み失敗時の自動リトライを追加し、Android アップロード時に元の MIME タイプとファイル名を保持するよう修正しました。",
+      "WeChat チャット履歴インポートで、単独の画像プレースホルダーや先頭ドット付きメディア行の添付ファイル紐付けを修正しました。",
+      "Web Clipper のページ全体クリップで、オープンな Shadow DOM 内の可視コードブロックが保持されるよう修正しました。@sivdead に感謝します（#1276）。",
+      "ノートブック絞り込み表示中にノートの移動先を変更した際、移動先ノートブックへ追従してエディタが空白になったり別のノートへ飛んだりしないよう修正しました。@iceyy-y に感謝します（#1274）。",
+      "macOS アプリの編集メニューに「ペーストしてスタイルを合わせる」を登録し、⌥⇧⌘V ショートカットが正常に動作するよう修正しました。@iceyy-y に感謝します（#1268）。",
+      "Web デプロイ後に古い遅延読み込みチャンクの取得に失敗した場合、一度だけ自動リロードして復旧するよう改善しました。@wzdnzd に感謝します（#1257）。",
+      "無関係な依存関係の変更でポスターサムネイルが再生成されないようビルドハッシュの範囲を最適化しました。@wzdnzd に感謝します（#1254）。"
     ]
   },
   "appStoreChanges": {
     "en-US": [
-      "Added a '/' slash insert command menu and expanded the quick block toolbar in the iOS editor for one-tap H1–H3 headings, ordered lists, task lists, tables, code blocks, details blocks, quotes, dividers, and images.",
-      "Added external bookmark card rendering and lossless embedded whiteboard compatibility in the iOS editor, alongside content-size bounded sync pagination to prevent sync stalls on workspaces with large memos.",
-      "Web and macOS also add gallery/list/chart structured table views, per-view column layouts and row heights, table row notes with optional hiding, inline whiteboards, bookmark cards, voice recording with auto-transcription, audio speed controls, mind-map image previews, and encrypted custom AI provider headers."
+      "Refine the image nine-grid gallery layout and remove viewer corner actions for cleaner browsing.",
+      "Automatically retry transient protected image load failures for smoother note viewing.",
+      "Fix WeChat chat archive imports so bare image placeholders and leading-dot media lines bind attachments reliably.",
+      "Improve public note raw link access and mobile sharing consistency."
     ],
     "zh-CN": [
-      "iOS 编辑器新增「/」斜杠插入命令菜单，并扩展键盘上方快捷块工具栏，支持一键插入 H1–H3 标题、有序列表、任务清单、表格、代码块、折叠块、引用、分割线与图片。",
-      "iOS 编辑器同步支持外部链接书签卡片样式展示与内嵌白板画布块无损兼容，配合服务端按内容体积分页同步优化，避免含大文档的工作区同步超限中断。",
-      "Web 与 macOS 端同步新增多维表格画廊/列表/图表视图与按视图自定义列布局、表格行笔记与按需隐藏、内嵌白板与外链书签卡片、一键语音录制转写、音频倍速播放、导图节点图片大图预览以及加密保存 AI 模型服务自定义请求头。"
+      "优化图片九宫格排版样式，并精简图片查看器角落按钮，带来更沉浸的浏览体验。",
+      "为受保护图片加载增加自动重试，提升弱网环境下的笔记浏览稳定性。",
+      "修复微信聊天记录导入时纯图片占位符及前导点媒体行无法正确绑定附件的问题。",
+      "优化公开分享笔记的纯文本直链访问与移动端分享体验。"
     ],
     "ja": [
-      "iOS版エディタに「/」スラッシュ挿入メニューと拡張クイックブロックツールバーを追加し、見出し（H1〜H3）・番号付きリスト・タスクリスト・表・コードブロック・折りたたみ・引用・区切り線・画像をワンタップで挿入できるようにしました。",
-      "iOS版エディタで外部リンクブックマークカードの表示と埋め込みホワイトボードの互換保持に対応し、大容量ノートを含むワークスペースでの同期中断を防ぐサイズ上限ページングに対応しました。",
-      "Web・macOS版でも構造化テーブルのギャラリー・リスト・チャートビューやビュー別列設定、行ノート表示切替、埋め込みホワイトボード、ブックマークカード、音声録音と自動文字起こし、音声倍速再生、マインドマップ画像拡大プレビュー、AIプロバイダーのカスタムヘッダー暗号化保存を追加しました。"
+      "画像の9マスギャラリー表示を改善し、ビューア隅の操作ボタンを整理してより見やすくしました。",
+      "保護された画像の読み込みに失敗した際の自動リトライに対応し、閲覧時の安定性を向上しました。",
+      "WeChat チャット履歴のインポートで、画像プレースホルダーや先頭ドット付きメディア行の添付紐付けを修正しました。",
+      "公開ノートの Raw リンク直接配信およびモバイル共有体験を改善しました。"
     ]
   }
 }

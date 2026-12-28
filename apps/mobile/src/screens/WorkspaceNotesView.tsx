@@ -1,4 +1,4 @@
-import { memo, useRef, type ReactNode } from "react";
+import { memo, useMemo, useRef, type ReactNode } from "react";
 import type { MemoFilterMode, MemoSortMode } from "@edgeever/client/mobile";
 import { DEFAULT_MEMO_TITLE, getMemoListTimestamp, getNotebookDescendantMemoCount, type MemoSummary, type Notebook } from "@edgeever/shared/mobile-native";
 import { toggleMobileMemoFilterMode } from "@edgeever/shared/mobile-ui";
@@ -19,6 +19,7 @@ type MemoView = "notebook" | "trash";
 
 export const NotesView = ({
   activeNotebook,
+  detectedClipboardUrl = null,
   error,
   initialSyncProgress,
   isError,
@@ -35,7 +36,13 @@ export const NotesView = ({
   onCreateFromTemplate,
   onClearTag,
   onClearSelection,
+  onClipDetectedClipboardUrl,
+  onDismissDetectedClipboardUrl,
   onFilterModeChange,
+  canSwipeOpenNotebookDrawer = false,
+  onNotebookDrawerDragEnd,
+  onNotebookDrawerDragStart,
+  onNotebookDrawerDragUpdate,
   onOpenActions,
   onOpenTagFilter,
   onOpenNotebookPicker,
@@ -54,6 +61,7 @@ export const NotesView = ({
   selectionMode,
 }: {
   activeNotebook: Notebook | null;
+  detectedClipboardUrl?: string | null;
   error: unknown;
   initialSyncProgress: MobileBootstrapProgress | null;
   isError: boolean;
@@ -70,7 +78,13 @@ export const NotesView = ({
   onCreateFromTemplate?: () => void;
   onClearTag: () => void;
   onClearSelection: () => void;
+  onClipDetectedClipboardUrl?: (url: string) => void;
+  onDismissDetectedClipboardUrl?: (url: string) => void;
   onFilterModeChange: (filterMode: MemoFilterMode) => void;
+  canSwipeOpenNotebookDrawer?: boolean;
+  onNotebookDrawerDragEnd?: (translationX: number, velocityX: number) => void;
+  onNotebookDrawerDragStart?: () => void;
+  onNotebookDrawerDragUpdate?: (translationX: number) => void;
   onOpenActions: () => void;
   onOpenTagFilter: () => void;
   onOpenNotebookPicker: () => void;
@@ -108,8 +122,50 @@ export const NotesView = ({
         : translate("无标签");
   const filterResultLabel = translate(`筛选：${activeFilterLabel} · ${totalMemoCount} 条`);
   const resetFilterLabel = translate("重置");
+  const drawerDragActiveRef = useRef(false);
+  const swipeEnabled = Boolean(
+    canSwipeOpenNotebookDrawer
+    && onNotebookDrawerDragStart
+    && onNotebookDrawerDragUpdate
+    && onNotebookDrawerDragEnd,
+  );
+  const openDrawerSwipeGesture = useMemo(
+    () => Gesture.Pan()
+      .enabled(swipeEnabled)
+      .activeOffsetX(20)
+      .failOffsetX(-10)
+      .failOffsetY([-12, 12])
+      .minPointers(1)
+      .maxPointers(1)
+      .runOnJS(true)
+      .onStart(() => {
+        drawerDragActiveRef.current = true;
+        onNotebookDrawerDragStart?.();
+      })
+      .onUpdate((event) => {
+        if (drawerDragActiveRef.current) {
+          onNotebookDrawerDragUpdate?.(event.translationX);
+        }
+      })
+      .onEnd((event) => {
+        if (!drawerDragActiveRef.current) {
+          return;
+        }
+        drawerDragActiveRef.current = false;
+        onNotebookDrawerDragEnd?.(event.translationX, event.velocityX);
+      })
+      .onFinalize(() => {
+        if (!drawerDragActiveRef.current) {
+          return;
+        }
+        drawerDragActiveRef.current = false;
+        onNotebookDrawerDragEnd?.(0, 0);
+      }),
+    [onNotebookDrawerDragEnd, onNotebookDrawerDragStart, onNotebookDrawerDragUpdate, swipeEnabled],
+  );
 
   return (
+    <GestureDetector gesture={openDrawerSwipeGesture}>
     <View style={styles.viewBody}>
       <View style={styles.mobileListHeader}>
         {selectionMode ? (
@@ -212,6 +268,32 @@ export const NotesView = ({
               </Pressable>
             </View>
           ) : null}
+          {detectedClipboardUrl && memoView === "notebook" && !selectionMode && onClipDetectedClipboardUrl && onDismissDetectedClipboardUrl ? (
+            <View accessibilityLiveRegion="polite" style={styles.clipboardPromptBanner}>
+              <View style={styles.clipboardPromptCopy}>
+                <Text style={styles.clipboardPromptTitle}>检测到剪贴板链接</Text>
+                <Text numberOfLines={1} style={styles.clipboardPromptUrl}>{detectedClipboardUrl}</Text>
+              </View>
+              <View style={styles.clipboardPromptActions}>
+                <Pressable
+                  accessibilityLabel="剪藏"
+                  accessibilityRole="button"
+                  onPress={() => onClipDetectedClipboardUrl(detectedClipboardUrl)}
+                  style={styles.clipboardPromptButton}
+                >
+                  <Text style={styles.clipboardPromptButtonText}>剪藏</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="忽略"
+                  accessibilityRole="button"
+                  onPress={() => onDismissDetectedClipboardUrl(detectedClipboardUrl)}
+                  style={styles.clipboardPromptDismissButton}
+                >
+                  <Text style={styles.clipboardPromptDismissText}>忽略</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
         </>
       </View>
 
@@ -246,6 +328,7 @@ export const NotesView = ({
       selectedMemoIds={selectedMemoIds}
     />
     </View>
+    </GestureDetector>
   );
 };
 
@@ -328,7 +411,7 @@ const MemoList = ({
       <View style={styles.memoListStateWrap}>
         <View style={styles.memoListErrorCard}>
           <Text style={styles.memoListErrorTitle}>暂时没有拉到笔记</Text>
-          <Text style={styles.memoListErrorDescription}>网络或 PWA 后台恢复可能短暂中断了同步。这里不会把它当作空笔记本。</Text>
+          <Text style={styles.memoListErrorDescription}>网络波动或应用从后台恢复可能短暂中断了同步。这里不会把它当作空笔记本。</Text>
         {onRetry ? (
           <Pressable accessibilityLabel="重试加载" accessibilityRole="button" onPress={onRetry} style={styles.memoListRetryButton}>
             <RotateCcw color="#92400e" size={17} />

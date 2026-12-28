@@ -8,8 +8,8 @@ import { DatePicker } from "./ui/date-picker";
 import { Input } from "./ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { TableSelect, TableOption } from "./TableSelect";
+import { TableSingleSelect } from "./TableOptionPicker";
 import { TableMultiSelect } from "./TableMultiSelect";
-import { SelectOptionBadge } from "./SelectOptionBadge";
 
 const emptyBatchValue = (field: TableField): TableCellValue => {
   if (field.type === "checkbox") return false;
@@ -23,6 +23,7 @@ export function TableBatchBar({
   writableFields,
   canDuplicate,
   onBatchEdit,
+  onCreateOption,
   onBatchDuplicate,
   onBatchDelete,
   onClearSelection,
@@ -31,6 +32,7 @@ export function TableBatchBar({
   writableFields: readonly TableField[];
   canDuplicate: boolean;
   onBatchEdit: (fieldId: string, value: TableCellValue) => void;
+  onCreateOption?: (fieldId: string, option: string) => void;
   onBatchDuplicate: () => void;
   onBatchDelete: () => void;
   onClearSelection: () => void;
@@ -41,8 +43,7 @@ export function TableBatchBar({
   const [fieldId, setFieldId] = useState<string>(() => editable[0]?.id ?? "");
   const activeField = editable.find((field) => field.id === fieldId) ?? editable[0];
   const [value, setValue] = useState<TableCellValue>(() => (activeField ? emptyBatchValue(activeField) : ""));
-
-  if (selectedCount <= 0) return null;
+  const hasSelection = selectedCount > 0;
 
   const handleFieldChange = (nextId: string) => {
     setFieldId(nextId);
@@ -51,7 +52,7 @@ export function TableBatchBar({
   };
 
   const applyBatchEdit = () => {
-    if (!activeField) return;
+    if (!activeField || !hasSelection) return;
     let payload: TableCellValue = value;
     if (activeField.type === "number") {
       if (value === "" || value === null) payload = null;
@@ -68,21 +69,22 @@ export function TableBatchBar({
     <div
       role="region"
       aria-label={t("structuredTable.batch.selectedCount", { count: selectedCount })}
-      className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/45 px-3 py-1.5 text-xs"
+      className="flex flex-wrap items-center gap-2 border-b border-[var(--workspace-divider)] bg-workspace-selection/55 px-3 py-1.5 text-xs sm:px-4"
     >
-      <span className="font-medium tabular-nums text-foreground">
+      <span className="font-medium tabular-nums text-slate-900">
         {t("structuredTable.batch.selectedCount", { count: selectedCount })}
       </span>
       {editable.length > 0 && (
         <Popover
-          open={editOpen}
+          open={editOpen && hasSelection}
           onOpenChange={(open) => {
+            if (open && !hasSelection) return;
             setEditOpen(open);
             if (open && activeField) setValue(emptyBatchValue(activeField));
           }}
         >
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs">
+            <Button type="button" variant="outline" size="sm" disabled={!hasSelection} className="h-7 gap-1 px-2 text-xs">
               <Pencil className="size-3.5" />
               {t("structuredTable.batch.editField")}
             </Button>
@@ -113,23 +115,22 @@ export function TableBatchBar({
                     <span>{value === true ? t("structuredTable.views.checked") : t("structuredTable.views.unchecked")}</span>
                   </label>
                 ) : activeField.type === "select" ? (
-                  <TableSelect
-                    aria-label={activeField.name}
-                    className="h-8 w-full rounded-md border border-border bg-card px-2 text-xs"
+                  <TableSingleSelect
+                    field={activeField}
                     value={typeof value === "string" ? value : ""}
-                    onValueChange={(next) => setValue(next)}
-                  >
-                    <TableOption value=""><span className="text-muted-foreground">—</span></TableOption>
-                    {(activeField.options ?? []).map((option) => (
-                      <TableOption key={option} value={option}><SelectOptionBadge value={option} field={activeField} /></TableOption>
-                    ))}
-                  </TableSelect>
+                    chevron="always"
+                    className="min-h-8 border-border bg-card px-2 py-1 text-xs"
+                    onChange={(next) => setValue(next)}
+                    onCreateOption={onCreateOption ? (option) => onCreateOption(activeField.id, option) : undefined}
+                  />
                 ) : activeField.type === "multiSelect" ? (
                   <TableMultiSelect
                     field={activeField}
                     values={Array.isArray(value) ? (value as string[]) : []}
+                    chevron="always"
                     className="border-border bg-card"
                     onChange={(next) => setValue(next)}
+                    onCreateOption={onCreateOption ? (option) => onCreateOption(activeField.id, option) : undefined}
                   />
                 ) : activeField.type === "date" || activeField.type === "datetime" ? (
                   <DatePicker
@@ -166,7 +167,7 @@ export function TableBatchBar({
         variant="outline"
         size="sm"
         className="h-7 gap-1 px-2 text-xs"
-        disabled={!canDuplicate}
+        disabled={!hasSelection || !canDuplicate}
         onClick={onBatchDuplicate}
       >
         <Copy className="size-3.5" />
@@ -177,21 +178,24 @@ export function TableBatchBar({
         variant="outline"
         size="sm"
         className="h-7 gap-1 px-2 text-xs text-destructive hover:text-destructive"
+        disabled={!hasSelection}
         onClick={onBatchDelete}
       >
         <Trash2 className="size-3.5" />
         {t("structuredTable.batch.delete")}
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="ml-auto h-7 gap-1 px-2 text-xs text-muted-foreground"
-        onClick={onClearSelection}
-      >
-        <X className="size-3.5" />
-        {t("structuredTable.batch.clear")}
-      </Button>
+      <div className="ml-auto flex items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+          onClick={onClearSelection}
+        >
+          <X className="size-3.5" />
+          {t("structuredTable.batch.clear")}
+        </Button>
+      </div>
     </div>
   );
 }

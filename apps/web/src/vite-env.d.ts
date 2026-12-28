@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-/// <reference types="vite-plugin-pwa/client" />
 
 declare const __EDGEEVER_BUILD_ID__: string;
 declare const __EDGEEVER_BUILD_LABEL__: string;
@@ -52,6 +51,34 @@ interface DesktopNoteWindowSyncUpdate {
   /** The note as acknowledged by this sync, when it was part of it. */
   memo: import("@edgeever/shared").MemoDetail | null;
 }
+
+type DesktopAcpConfigSelectEntry = {
+  value: string;
+  name: string;
+  description?: string;
+  group?: string;
+};
+
+type DesktopAcpConfigOption =
+  | {
+    id: string;
+    name: string;
+    category?: string;
+    description?: string;
+    type: "select";
+    currentValue: string;
+    options: DesktopAcpConfigSelectEntry[];
+  }
+  | {
+    id: string;
+    name: string;
+    category?: string;
+    description?: string;
+    type: "boolean";
+    currentValue: boolean;
+  };
+
+type DesktopAcpConfigValues = Record<string, string | boolean>;
 
 interface EdgeEverDesktopBridge {
   backup<A extends keyof import("@edgeever/shared").DesktopBackupActions>(action: A, input?: import("@edgeever/shared").DesktopBackupActions[A]["input"]): Promise<import("@edgeever/shared").DesktopBackupActions[A]["output"]>;
@@ -140,6 +167,16 @@ interface EdgeEverDesktopBridge {
     autoHideMenuBar?: boolean;
     toggleShortcut?: import("@/lib/app-helpers").ShortcutBinding;
   }): Promise<DesktopMenuBarState | null>;
+  windowMaterialCapabilities?(): Promise<import("@edgeever/plugin-api").PluginWindowCapabilities | null>;
+  setWindowMaterial?(options: {
+    material: import("@edgeever/plugin-api").PluginWindowMaterial;
+    transparentBackground?: boolean;
+    appearance?: "light" | "dark";
+  } | null): Promise<import("@edgeever/plugin-api").PluginWindowMaterialResult>;
+  listAgentSessionSources?(): Promise<import("@edgeever/plugin-api").PluginAgentSessionSourceStatus[]>;
+  scanAgentSessions?(
+    input?: import("@edgeever/plugin-api").PluginAgentSessionScanInput,
+  ): Promise<import("@edgeever/plugin-api").PluginAgentSessionScanResult>;
   captureGlobalShortcut(capturing: boolean): Promise<boolean>;
   setAccountScope(accountId: string | null): Promise<{ ready: true; scope: string }>;
   updateStatus(): Promise<DesktopUpdateStatus>;
@@ -245,7 +282,7 @@ interface EdgeEverDesktopBridge {
     secrets: Record<string, string>;
     params: import("@edgeever/connectors").ConnectorPushParams;
   }): Promise<import("@edgeever/connectors").ConnectorPushResult>;
-  onImportMarkdown(callback: (payload: { name: string; content: string }) => void): () => void;
+  onImportMarkdown(callback: (payload: { name: string; content: string; filePath?: string }) => void): () => void;
   onImportScreenshot?(callback: (payload: import("@/lib/desktop-screenshot-import").DesktopScreenshotPayload) => void): () => void;
   readWeChatImportMedia?(importId: string, mediaId: string): Promise<{ filename: string; mimeType: string; bytes: Uint8Array }>;
   finishWeChatImport?(importId: string, success: boolean): Promise<void>;
@@ -265,6 +302,7 @@ interface EdgeEverDesktopBridge {
     customPath?: string;
     antigravityMode?: "standalone" | "cli";
     authMethods?: Array<{ id: string; name: string }>;
+    configOptions?: DesktopAcpConfigOption[];
   }>>;
   setAcpAdapterMode?(mode: "standalone" | "cli"): Promise<boolean>;
   chooseAcpAdapterPath?(): Promise<string | null>;
@@ -278,6 +316,7 @@ interface EdgeEverDesktopBridge {
     version?: string;
     managed?: boolean;
     authMethods?: Array<{ id: string; name: string }>;
+    configOptions?: DesktopAcpConfigOption[];
   }>;
   installAcpAdapter?(id: "codex" | "claudeCode" | "antigravity" | "piAgent"): Promise<{ updated: boolean; version?: string; adapter?: {
     id: "codex" | "claudeCode" | "antigravity" | "piAgent";
@@ -293,6 +332,7 @@ interface EdgeEverDesktopBridge {
     state: "not_installed" | "needs_login" | "available" | "failed";
     detail?: string;
     authMethods?: Array<{ id: string; name: string }>;
+    configOptions?: DesktopAcpConfigOption[];
   }>;
   cancelAcpAuthentication?(id: "codebuddy"): Promise<{ cancelled: boolean }>;
   reopenAcpLoginPage?(id: "codebuddy"): Promise<{ opened: boolean }>;
@@ -302,7 +342,27 @@ interface EdgeEverDesktopBridge {
     sessionKey?: string;
     noteAccess?: boolean;
     allowPermissions?: boolean;
-  }): Promise<{ ready: boolean }>;
+    configValues?: DesktopAcpConfigValues;
+  }): Promise<{ ready: boolean; configOptions?: DesktopAcpConfigOption[] }>;
+  getAcpConfigOptions?(input: {
+    adapterId: "codex" | "claudeCode" | "antigravity" | "openClaw" | "openCode" | "hermesAgent" | "grokBuild" | "deepseekHarness" | "piAgent" | "workbuddyCn" | "workbuddyIntl" | "codebuddy";
+    path?: string;
+    sessionKey?: string;
+    noteAccess?: boolean;
+    allowPermissions?: boolean;
+    configValues?: DesktopAcpConfigValues;
+    prepareIfMissing?: boolean;
+  }): Promise<{ ok: boolean; configOptions: DesktopAcpConfigOption[]; live?: boolean }>;
+  setAcpConfigOption?(input: {
+    adapterId: "codex" | "claudeCode" | "antigravity" | "openClaw" | "openCode" | "hermesAgent" | "grokBuild" | "deepseekHarness" | "piAgent" | "workbuddyCn" | "workbuddyIntl" | "codebuddy";
+    path?: string;
+    sessionKey?: string;
+    noteAccess?: boolean;
+    allowPermissions?: boolean;
+    configId: string;
+    value: string | boolean;
+    configValues?: DesktopAcpConfigValues;
+  }): Promise<{ ok: boolean; configOptions?: DesktopAcpConfigOption[]; error?: string }>;
   promptAcp?(input: {
     adapterId: "codex" | "claudeCode" | "antigravity" | "openClaw" | "openCode" | "hermesAgent" | "grokBuild" | "deepseekHarness" | "piAgent" | "workbuddyCn" | "workbuddyIntl" | "codebuddy";
     path?: string;
@@ -313,6 +373,7 @@ interface EdgeEverDesktopBridge {
     attachments?: Array<{ filename: string; mediaType: string; dataBase64: string }>;
     noteAccess?: boolean;
     allowPermissions?: boolean;
+    configValues?: DesktopAcpConfigValues;
   }): Promise<{ requestId: string; rejectedAttachments?: Array<{ filename: string; reason: string }> }>;
   cancelAcp?(requestId: string): Promise<{ ok: true }>;
   onAcpEvent?(callback: (event:

@@ -1,3 +1,4 @@
+import { TableMatch } from "./TableMatch";
 import { useRef } from "react";
 import { FileText, ImageIcon, ImagePlus, Loader2, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -29,7 +30,7 @@ const GALLERY_GRID_CLASSES: Record<TableGalleryCardSize, string> = {
 };
 
 const configSelectClass =
-  "h-7 min-w-0 rounded-md border border-border/80 bg-card px-2 text-xs text-foreground shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-7 min-w-0 rounded-md border border-slate-200 bg-card px-2 text-xs text-slate-800 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15";
 
 export function TableGalleryView({
   layout,
@@ -44,6 +45,7 @@ export function TableGalleryView({
   uploadingRecordId,
   onOpenRecord,
   onOpenPage,
+  onAddRecord,
   openingRecordId,
 }: {
   layout: Extract<TableViewLayout, { type: "gallery" }>;
@@ -58,6 +60,7 @@ export function TableGalleryView({
   uploadingRecordId?: string | null;
   onOpenRecord?: (recordId: string) => void;
   onOpenPage?: (recordId: string) => void;
+  onAddRecord?: () => void;
   openingRecordId?: string | null;
 }) {
   const { t } = useTranslation();
@@ -131,7 +134,7 @@ export function TableGalleryView({
         />
       )}
       {!readOnly && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/60 bg-muted/20 px-4 py-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--workspace-memo-divider)] bg-transparent px-4 py-2">
           <div className="flex items-center gap-1.5">
             <span className="shrink-0 text-xs text-muted-foreground">
               {t("structuredTable.views.galleryCover")}
@@ -196,7 +199,7 @@ export function TableGalleryView({
           )}
         </div>
       )}
-      {records.length > 0 && (
+      {(records.length > 0 || (!readOnly && Boolean(onAddRecord))) && (
         <div className={`grid gap-3 p-4 ${GALLERY_GRID_CLASSES[cardSize]}`}>
           {records.map((record) => {
             const rawTitle = titleField
@@ -214,10 +217,10 @@ export function TableGalleryView({
               <article
                 key={record.id}
                 onClick={() => onOpenRecord?.(record.id)}
-                className={`group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-card text-card-foreground shadow-xs transition-shadow hover:shadow-sm ${onOpenRecord ? "cursor-pointer" : ""}`}
+                className={`group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-card text-card-foreground transition-colors hover:border-slate-300 ${onOpenRecord ? "cursor-pointer" : ""}`}
               >
                 {showCoverFrame && (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/60 bg-muted/35">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-100 bg-slate-50/70 dark:border-slate-200/60 dark:bg-slate-200/20">
                     {coverImage ? (
                       <>
                         <img
@@ -293,10 +296,10 @@ export function TableGalleryView({
                         ) : (
                           <FileText aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                         )}
-                        <span className="min-w-0 break-words">{name}</span>
+                        <span className="min-w-0 break-words"><TableMatch text={name} /></span>
                       </button>
                     ) : (
-                      <h3 className="min-w-0 flex-1 break-words text-sm font-medium leading-snug">{name}</h3>
+                      <h3 className="min-w-0 flex-1 break-words text-sm font-medium leading-snug"><TableMatch text={name} /></h3>
                     )}
                     <button
                       type="button"
@@ -313,6 +316,16 @@ export function TableGalleryView({
               </article>
             );
           })}
+          {!readOnly && onAddRecord && (
+            <button
+              type="button"
+              onClick={onAddRecord}
+              className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--workspace-divider)] bg-transparent p-4 text-xs font-medium text-slate-500 transition-colors hover:border-slate-400 hover:bg-workspace-selection/35 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
+            >
+              <Plus className="size-4 stroke-[1.7]" aria-hidden="true" />
+              <span>{t("structuredTable.addRecord")}</span>
+            </button>
+          )}
         </div>
       )}
     </div>
